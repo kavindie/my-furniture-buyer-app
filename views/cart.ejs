@@ -4,7 +4,11 @@
 
 <div class="budget-bar">
   Cart total: $<%= cartTotal.toFixed(2) %> &nbsp;|&nbsp;
-  Budget remaining: $<%= budgetRemaining.toFixed(2) %> of $<%= budgetLimit.toFixed(2) %>
+  <% if (balanceError) { %>
+    Balance unavailable: <%= balanceError %>
+  <% } else { %>
+    Balance: $<%= balance.toFixed(2) %>
+  <% } %>
 </div>
 
 <% if (message) { %>
@@ -17,13 +21,12 @@
   <div class="cart-list">
     <% items.forEach(function(item) { %>
       <div class="cart-item">
-        <img src="<%= item.product.image_url %>" alt="<%= item.product.name %>" />
         <div class="cart-item-details">
-          <h2><%= item.product.name %></h2>
-          <p>$<%= item.product.price.toFixed(2) %> each</p>
+          <h2><%= item.name %></h2>
+          <p>$<%= item.price.toFixed(2) %> each</p>
         </div>
         <form method="POST" action="/cart/update" class="cart-item-form">
-          <input type="hidden" name="productId" value="<%= item.product.id %>" />
+          <input type="hidden" name="itemId" value="<%= item.itemId %>" />
           <label>
             Qty
             <input type="number" name="quantity" value="<%= item.quantity %>" min="1" />
@@ -31,7 +34,7 @@
           <button type="submit">Update</button>
         </form>
         <form method="POST" action="/cart/remove">
-          <input type="hidden" name="productId" value="<%= item.product.id %>" />
+          <input type="hidden" name="itemId" value="<%= item.itemId %>" />
           <button type="submit" class="link-button-danger">Remove</button>
         </form>
         <p class="price cart-item-subtotal">$<%= item.subtotal.toFixed(2) %></p>
@@ -39,6 +42,7 @@
     <% }); %>
   </div>
 
+  <p class="checkout-note">Checkout places one real order per item above — this spends your real event balance.</p>
   <form method="POST" action="/cart/checkout">
     <button type="submit" class="checkout-button">Checkout</button>
   </form>

@@ -4,8 +4,11 @@
 
 <% if (customer) { %>
   <div class="budget-bar">
-    Spent so far: $<%= totalSpent.toFixed(2) %> &nbsp;|&nbsp;
-    Budget remaining: $<%= budgetRemaining.toFixed(2) %> of $<%= customer.budgetLimit.toFixed(2) %>
+    <% if (balanceError) { %>
+      Balance unavailable: <%= balanceError %>
+    <% } else { %>
+      Balance: $<%= balance.toFixed(2) %>
+    <% } %>
   </div>
 <% } else { %>
   <p class="message"><a href="/login">Log in</a> or <a href="/signup">sign up</a> to add items to a cart.</p>
@@ -15,27 +18,60 @@
   <p class="message <%= message.type %>"><%= message.text %></p>
 <% } %>
 
-<div class="product-grid">
-  <% products.forEach(function(product) { %>
-    <div class="product-card">
-      <img src="<%= product.image_url %>" alt="<%= product.name %>" />
-      <h2><%= product.name %></h2>
-      <p><%= product.description %></p>
-      <p class="price">$<%= product.price.toFixed(2) %></p>
-      <% if (customer) { %>
-        <form method="POST" action="/cart/add" class="order-form">
-          <input type="hidden" name="productId" value="<%= product.id %>" />
-          <label>
-            Qty
-            <input type="number" name="quantity" value="1" min="1" />
-          </label>
-          <button type="submit">Add to cart</button>
-        </form>
-      <% } else { %>
-        <a href="/login">Log in to add to cart</a>
-      <% } %>
-    </div>
-  <% }); %>
-</div>
+<% if (categories.length > 0) { %>
+  <form method="GET" action="/" class="category-filter">
+    <label>
+      Category
+      <select name="category" onchange="this.form.submit()">
+        <option value="">All categories</option>
+        <% categories.forEach(function(cat) { %>
+          <option value="<%= cat %>" <%= cat === selectedCategory ? 'selected' : '' %>><%= cat %></option>
+        <% }); %>
+      </select>
+    </label>
+  </form>
+<% } %>
+
+<% if (catalogueError) { %>
+  <p class="message error"><%= catalogueError %></p>
+<% } else { %>
+  <div class="product-grid">
+    <% products.forEach(function(product) { %>
+      <div class="product-card">
+        <img
+          src="/product-images/<%= product.item_id %>.jpg"
+          alt="<%= product.product_name %>"
+          onerror="this.style.display='none'"
+        />
+        <p class="category-tag"><%= product.category %></p>
+        <h2><%= product.product_name %></h2>
+        <p class="price">$<%= product.price.toFixed(2) %></p>
+        <% if (customer) { %>
+          <form method="POST" action="/cart/add" class="order-form">
+            <input type="hidden" name="itemId" value="<%= product.item_id %>" />
+            <input type="hidden" name="name" value="<%= product.product_name %>" />
+            <input type="hidden" name="price" value="<%= product.price %>" />
+            <label>
+              Qty
+              <input type="number" name="quantity" value="1" min="1" />
+            </label>
+            <button type="submit">Add to cart</button>
+          </form>
+        <% } else { %>
+          <a href="/login">Log in to add to cart</a>
+        <% } %>
+      </div>
+    <% }); %>
+  </div>
+
+  <div class="pagination">
+    <% if (skip > 0) { %>
+      <a href="/?skip=<%= Math.max(0, skip - pageSize) %><%= selectedCategory ? '&category=' + encodeURIComponent(selectedCategory) : '' %>">&larr; Previous</a>
+    <% } %>
+    <% if (products.length === pageSize) { %>
+      <a href="/?skip=<%= skip + pageSize %><%= selectedCategory ? '&category=' + encodeURIComponent(selectedCategory) : '' %>">Next &rarr;</a>
+    <% } %>
+  </div>
+<% } %>
 
 <%- include('partials/footer') %>

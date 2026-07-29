@@ -151,8 +151,40 @@ button:hover {
 
 .product-card img {
   width: 100%;
+  height: 140px;
+  object-fit: cover;
   border-radius: 4px;
   margin-bottom: 0.5rem;
+}
+
+.category-tag {
+  display: inline-block;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: #666;
+  background: #eee;
+  border-radius: 3px;
+  padding: 0.15rem 0.4rem;
+  margin: 0 0 0.4rem;
+  align-self: flex-start;
+}
+
+.category-filter {
+  margin-bottom: 1rem;
+}
+
+.category-filter label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1.5rem;
 }
 
 .product-card h2 {
@@ -264,4 +296,99 @@ button:hover {
 .checkout-button {
   font-size: 1.05rem;
   padding: 0.75rem 1.5rem;
+}
+
+.checkout-note {
+  font-size: 0.85rem;
+  color: #666;
+  margin-bottom: 0.25rem;
+}
+
+.checkout-results {
+  margin-bottom: 1rem;
+}
+
+.chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.chat-bubble {
+  max-width: 80%;
+  padding: 0.6rem 0.9rem;
+  border-radius: 10px;
+  white-space: pre-wrap;
+}
+
+.chat-product-grid {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.75rem;
+}
+
+.chat-product-grid .product-card {
+  padding: 0.6rem;
+}
+
+.chat-product-grid .product-card img {
+  height: 90px;
+}
+
+.chat-product-grid .product-card h2 {
+  font-size: 0.9rem;
+}
+
+.chat-user {
+  align-self: flex-end;
+  background: #2f3e46;
+  color: white;
+}
+
+.chat-assistant {
+  align-self: flex-start;
+  background: white;
+  border: 1px solid #ddd;
+}
+
+.chat-tool-call {
+  align-self: flex-start;
+  font-size: 0.8rem;
+  color: #888;
+  margin: 0;
+}
+
+.chat-form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.chat-form input[type='text'] {
+  flex-grow: 1;
+}
+
+.chat-form button {
+  margin-top: 0;
+}
+
+.order-confirm {
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 1rem;
+}
+
+.order-confirm h2 {
+  margin-top: 0;
+  font-size: 1.1rem;
+}
+
+.order-confirm-total {
+  font-weight: bold;
+}
+
+.order-confirm-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
 }

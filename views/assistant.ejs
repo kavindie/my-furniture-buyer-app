@@ -1,0 +1,66 @@
+<%- include('partials/header') %>
+
+<h1>Shopping assistant</h1>
+
+<% if (message) { %>
+  <p class="message <%= message.type %>"><%= message.text %></p>
+<% } %>
+
+<div class="chat-log">
+  <% if (display.length === 0) { %>
+    <p>Ask for something — e.g. "show me cheap chairs" or "what bar stools do you have?"</p>
+  <% } %>
+  <% display.forEach(function(item) { %>
+    <% if (item.type === 'user') { %>
+      <div class="chat-bubble chat-user"><%= item.text %></div>
+    <% } else if (item.type === 'assistant') { %>
+      <div class="chat-bubble chat-assistant"><%= item.text %></div>
+    <% } else if (item.type === 'tool-call') { %>
+      <p class="chat-tool-call">🔧 used <%= item.name %></p>
+    <% } else if (item.type === 'product-list') { %>
+      <div class="product-grid chat-product-grid">
+        <% item.products.forEach(function(product) { %>
+          <div class="product-card">
+            <img
+              src="/product-images/<%= product.item_id %>.jpg"
+              alt="<%= product.product_name %>"
+              onerror="this.style.display='none'"
+            />
+            <p class="category-tag"><%= product.category %></p>
+            <h2><%= product.product_name %></h2>
+            <p class="price">$<%= Number(product.price).toFixed(2) %></p>
+          </div>
+        <% }); %>
+      </div>
+    <% } %>
+  <% }); %>
+</div>
+
+<% if (pendingOrder) { %>
+  <div class="order-confirm">
+    <h2>Confirm this order?</h2>
+    <ul>
+      <% pendingOrder.items.forEach(function(item) { %>
+        <li><%= item.quantity %> x <%= item.name %> ($<%= item.unit_price.toFixed(2) %> each)</li>
+      <% }); %>
+    </ul>
+    <p class="order-confirm-total">
+      Total: $<%= pendingOrder.items.reduce(function(sum, item) { return sum + item.quantity * item.unit_price; }, 0).toFixed(2) %>
+    </p>
+    <div class="order-confirm-actions">
+      <form method="POST" action="/assistant/confirm-order">
+        <button type="submit" class="checkout-button">Confirm &amp; buy</button>
+      </form>
+      <form method="POST" action="/assistant/cancel-order">
+        <button type="submit" class="link-button-danger">Cancel</button>
+      </form>
+    </div>
+  </div>
+<% } else { %>
+  <form method="POST" action="/assistant/message" class="chat-form">
+    <input type="text" name="message" placeholder="Type a request..." autofocus required />
+    <button type="submit">Send</button>
+  </form>
+<% } %>
+
+<%- include('partials/footer') %>
