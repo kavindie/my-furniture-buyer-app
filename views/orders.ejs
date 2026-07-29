@@ -1,0 +1,30 @@
+<%- include('partials/header') %>
+
+<h1>Your orders</h1>
+
+<div class="budget-bar">
+  Total spent: $<%= totalSpent.toFixed(2) %> &nbsp;|&nbsp;
+  Budget remaining: $<%= (budgetLimit - totalSpent).toFixed(2) %> of $<%= budgetLimit.toFixed(2) %>
+</div>
+
+<% if (orders.length === 0) { %>
+  <p>No orders yet. <a href="/">Browse the catalogue</a> to place one.</p>
+<% } else { %>
+  <div class="order-list">
+    <% orders.forEach(function(order) { %>
+      <div class="order-card">
+        <div class="order-card-header">
+          <span><%= order.created_at %></span>
+          <span class="price">$<%= order.total_amount.toFixed(2) %></span>
+        </div>
+        <ul>
+          <% order.items.forEach(function(item) { %>
+            <li><%= item.quantity %> x <%= item.product_name %> ($<%= item.unit_price.toFixed(2) %> each)</li>
+          <% }); %>
+        </ul>
+      </div>
+    <% }); %>
+  </div>
+<% } %>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,47 @@
+<%- include('partials/header') %>
+
+<h1>Your cart</h1>
+
+<div class="budget-bar">
+  Cart total: $<%= cartTotal.toFixed(2) %> &nbsp;|&nbsp;
+  Budget remaining: $<%= budgetRemaining.toFixed(2) %> of $<%= budgetLimit.toFixed(2) %>
+</div>
+
+<% if (message) { %>
+  <p class="message <%= message.type %>"><%= message.text %></p>
+<% } %>
+
+<% if (items.length === 0) { %>
+  <p>Your cart is empty. <a href="/">Browse the catalogue</a> to add something.</p>
+<% } else { %>
+  <div class="cart-list">
+    <% items.forEach(function(item) { %>
+      <div class="cart-item">
+        <img src="<%= item.product.image_url %>" alt="<%= item.product.name %>" />
+        <div class="cart-item-details">
+          <h2><%= item.product.name %></h2>
+          <p>$<%= item.product.price.toFixed(2) %> each</p>
+        </div>
+        <form method="POST" action="/cart/update" class="cart-item-form">
+          <input type="hidden" name="productId" value="<%= item.product.id %>" />
+          <label>
+            Qty
+            <input type="number" name="quantity" value="<%= item.quantity %>" min="1" />
+          </label>
+          <button type="submit">Update</button>
+        </form>
+        <form method="POST" action="/cart/remove">
+          <input type="hidden" name="productId" value="<%= item.product.id %>" />
+          <button type="submit" class="link-button-danger">Remove</button>
+        </form>
+        <p class="price cart-item-subtotal">$<%= item.subtotal.toFixed(2) %></p>
+      </div>
+    <% }); %>
+  </div>
+
+  <form method="POST" action="/cart/checkout">
+    <button type="submit" class="checkout-button">Checkout</button>
+  </form>
+<% } %>
+
+<%- include('partials/footer') %>

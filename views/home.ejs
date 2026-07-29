@@ -1,0 +1,41 @@
+<%- include('partials/header') %>
+
+<h1>Catalogue</h1>
+
+<% if (customer) { %>
+  <div class="budget-bar">
+    Spent so far: $<%= totalSpent.toFixed(2) %> &nbsp;|&nbsp;
+    Budget remaining: $<%= budgetRemaining.toFixed(2) %> of $<%= customer.budgetLimit.toFixed(2) %>
+  </div>
+<% } else { %>
+  <p class="message"><a href="/login">Log in</a> or <a href="/signup">sign up</a> to add items to a cart.</p>
+<% } %>
+
+<% if (message) { %>
+  <p class="message <%= message.type %>"><%= message.text %></p>
+<% } %>
+
+<div class="product-grid">
+  <% products.forEach(function(product) { %>
+    <div class="product-card">
+      <img src="<%= product.image_url %>" alt="<%= product.name %>" />
+      <h2><%= product.name %></h2>
+      <p><%= product.description %></p>
+      <p class="price">$<%= product.price.toFixed(2) %></p>
+      <% if (customer) { %>
+        <form method="POST" action="/cart/add" class="order-form">
+          <input type="hidden" name="productId" value="<%= product.id %>" />
+          <label>
+            Qty
+            <input type="number" name="quantity" value="1" min="1" />
+          </label>
+          <button type="submit">Add to cart</button>
+        </form>
+      <% } else { %>
+        <a href="/login">Log in to add to cart</a>
+      <% } %>
+    </div>
+  <% }); %>
+</div>
+
+<%- include('partials/footer') %>
