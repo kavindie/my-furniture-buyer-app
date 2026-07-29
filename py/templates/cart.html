@@ -1,0 +1,51 @@
+{% include "partials/header.html" %}
+
+<h1>Your cart</h1>
+
+<div class="budget-bar">
+  Cart total: ${{ "%.2f"|format(cart_total) }} &nbsp;|&nbsp;
+  {% if balance_error %}
+    Balance unavailable: {{ balance_error }}
+  {% else %}
+    Balance: ${{ "%.2f"|format(balance) }}
+  {% endif %}
+</div>
+
+{% if message %}
+  <p class="message {{ message.type }}">{{ message.text }}</p>
+{% endif %}
+
+{% if items|length == 0 %}
+  <p>Your cart is empty. <a href="/">Browse the catalogue</a> to add something.</p>
+{% else %}
+  <div class="cart-list">
+    {% for item in items %}
+      <div class="cart-item">
+        <div class="cart-item-details">
+          <h2>{{ item.name }}</h2>
+          <p>${{ "%.2f"|format(item.price) }} each</p>
+        </div>
+        <form method="POST" action="/cart/update" class="cart-item-form">
+          <input type="hidden" name="item_id" value="{{ item.item_id }}" />
+          <label>
+            Qty
+            <input type="number" name="quantity" value="{{ item.quantity }}" min="1" />
+          </label>
+          <button type="submit">Update</button>
+        </form>
+        <form method="POST" action="/cart/remove">
+          <input type="hidden" name="item_id" value="{{ item.item_id }}" />
+          <button type="submit" class="link-button-danger">Remove</button>
+        </form>
+        <p class="price cart-item-subtotal">${{ "%.2f"|format(item.subtotal) }}</p>
+      </div>
+    {% endfor %}
+  </div>
+
+  <p class="checkout-note">Checkout places one real order per item above — this spends your real event balance.</p>
+  <form method="POST" action="/cart/checkout">
+    <button type="submit" class="checkout-button">Checkout</button>
+  </form>
+{% endif %}
+
+{% include "partials/footer.html" %}

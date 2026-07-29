@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Furniture Buyer</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">Furniture Buyer</a>
+    {% if customer %}
+      <div class="header-right">
+        <span>Hi, {{ customer.name }}</span>
+        <a href="/cart">Cart ({{ cart_count }})</a>
+        <a href="/orders">My orders</a>
+        <a href="/assistant">Assistant</a>
+        <form method="POST" action="/logout">
+          <button type="submit" class="link-button">Log out</button>
+        </form>
+      </div>
+    {% else %}
+      <div class="header-right">
+        <a href="/login">Log in</a>
+        <a href="/signup">Sign up</a>
+      </div>
+    {% endif %}
+  </header>
+  <main class="page">

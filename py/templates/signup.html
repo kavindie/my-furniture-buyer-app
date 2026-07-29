@@ -1,0 +1,31 @@
+{% include "partials/header.html" %}
+
+<h1>Sign up</h1>
+
+{% if error %}
+  <p class="message error">{{ error }}</p>
+{% endif %}
+
+<form method="POST" action="/signup" class="stacked-form">
+  <label>
+    Name
+    <input type="text" name="name" value="{{ form.name }}" required autofocus />
+  </label>
+  <label>
+    Email
+    <input type="email" name="email" value="{{ form.email }}" required />
+  </label>
+  <label>
+    Password
+    <input type="password" name="password" required />
+  </label>
+  <label>
+    Budget ($)
+    <input type="number" name="budget_limit" value="{{ form.budget_limit }}" min="1" step="0.01" required />
+  </label>
+  <button type="submit">Create account</button>
+</form>
+
+<p>Already have an account? <a href="/login">Log in</a></p>
+
+{% include "partials/footer.html" %}

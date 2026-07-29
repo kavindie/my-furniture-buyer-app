@@ -1,0 +1,77 @@
+{% include "partials/header.html" %}
+
+<h1>Catalogue</h1>
+
+{% if customer %}
+  <div class="budget-bar">
+    {% if balance_error %}
+      Balance unavailable: {{ balance_error }}
+    {% else %}
+      Balance: ${{ "%.2f"|format(balance) }}
+    {% endif %}
+  </div>
+{% else %}
+  <p class="message"><a href="/login">Log in</a> or <a href="/signup">sign up</a> to add items to a cart.</p>
+{% endif %}
+
+{% if message %}
+  <p class="message {{ message.type }}">{{ message.text }}</p>
+{% endif %}
+
+{% if categories|length > 0 %}
+  <form method="GET" action="/" class="category-filter">
+    <label>
+      Category
+      <select name="category" onchange="this.form.submit()">
+        <option value="">All categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat }}" {{ 'selected' if cat == selected_category else '' }}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </form>
+{% endif %}
+
+{% if catalogue_error %}
+  <p class="message error">{{ catalogue_error }}</p>
+{% else %}
+  <div class="product-grid">
+    {% for product in products %}
+      <div class="product-card">
+        <img
+          src="/product-images/{{ product.item_id }}.jpg"
+          alt="{{ product.product_name }}"
+          onerror="this.style.display='none'"
+        />
+        <p class="category-tag">{{ product.category }}</p>
+        <h2>{{ product.product_name }}</h2>
+        <p class="price">${{ "%.2f"|format(product.price) }}</p>
+        {% if customer %}
+          <form method="POST" action="/cart/add" class="order-form">
+            <input type="hidden" name="item_id" value="{{ product.item_id }}" />
+            <input type="hidden" name="name" value="{{ product.product_name }}" />
+            <input type="hidden" name="price" value="{{ product.price }}" />
+            <label>
+              Qty
+              <input type="number" name="quantity" value="1" min="1" />
+            </label>
+            <button type="submit">Add to cart</button>
+          </form>
+        {% else %}
+          <a href="/login">Log in to add to cart</a>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="pagination">
+    {% if skip > 0 %}
+      <a href="/?skip={{ [0, skip - page_size]|max }}{{ ('&category=' + (selected_category|urlencode)) if selected_category else '' }}">&larr; Previous</a>
+    {% endif %}
+    {% if products|length == page_size %}
+      <a href="/?skip={{ skip + page_size }}{{ ('&category=' + (selected_category|urlencode)) if selected_category else '' }}">Next &rarr;</a>
+    {% endif %}
+  </div>
+{% endif %}
+
+{% include "partials/footer.html" %}

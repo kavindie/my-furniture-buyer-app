@@ -1,0 +1,51 @@
+{% include "partials/header.html" %}
+
+<h1>Your orders</h1>
+
+<div class="budget-bar">
+  {% if balance_error %}
+    Balance unavailable: {{ balance_error }}
+  {% else %}
+    Balance: ${{ "%.2f"|format(balance) }}
+  {% endif %}
+</div>
+
+{% if checkout_result %}
+  {% if checkout_result.status == 'success' %}
+    <div class="message success">
+      <p>Order #{{ checkout_result.order_id }} placed: ${{ "%.2f"|format(checkout_result.total_price) }} total.
+      Remaining balance: ${{ "%.2f"|format(checkout_result.remaining_balance) }}</p>
+      <ul>
+        {% for item in checkout_result['items'] %}
+          <li>{{ item.quantity }} x {{ item.name }} — ${{ "%.2f"|format(item.line_total) }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% else %}
+    <p class="message error">{{ checkout_result.message }}</p>
+  {% endif %}
+{% endif %}
+
+{% if orders_error %}
+  <p class="message error">{{ orders_error }}</p>
+{% elif orders|length == 0 %}
+  <p>No orders yet. <a href="/">Browse the catalogue</a> to place one.</p>
+{% else %}
+  <div class="order-list">
+    {% for order in orders %}
+      <div class="order-card">
+        <div class="order-card-header">
+          <span>{{ order.timestamp or order.order_id }}</span>
+          <span class="price">${{ "%.2f"|format(order.total_amount or 0) }}</span>
+        </div>
+        <ul>
+          {% for item in (order['items'] or []) %}
+            <li>{{ item.quantity }} x {{ item.product_name or item.product_id }} (${{ "%.2f"|format(item.unit_price or 0) }} each)</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+{% include "partials/footer.html" %}
